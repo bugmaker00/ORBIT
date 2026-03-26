@@ -1,9 +1,29 @@
-"""Miscellaneous utility helpers for ORBIT."""
+"""Miscellaneous utility helpers for ORBIT.
 
+Changelog (release branch)
+--------------------------
+v0.2.0 – Added ``timed`` decorator for lightweight performance instrumentation.
+"""
+
+import functools
 import hashlib
+import logging
 import os
 import time
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
+
+logger = logging.getLogger(__name__)
+
+
+def timed(fn: Callable) -> Callable:
+    """Decorator that logs the wall-clock duration of *fn*."""
+    @functools.wraps(fn)
+    def _wrapper(*args, **kwargs):
+        t0 = time.monotonic()
+        result = fn(*args, **kwargs)
+        logger.debug("%s took %.3fs", fn.__name__, time.monotonic() - t0)
+        return result
+    return _wrapper
 
 
 def chunk_list(lst: list, size: int) -> Iterator[list]:

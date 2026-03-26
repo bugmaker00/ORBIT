@@ -1,4 +1,9 @@
-"""Runtime configuration loader for ORBIT."""
+"""Runtime configuration loader for ORBIT.
+
+Changelog (release branch)
+--------------------------
+v0.2.0 – Environment variables (ORBIT_*) now override file-based config.
+"""
 
 import json
 import os
@@ -22,11 +27,19 @@ class Config:
 
     @classmethod
     def from_file(cls, path: Path = _DEFAULT_CONFIG_PATH) -> "Config":
-        """Load config from a JSON file; falls back to defaults if absent."""
+        """Load config from a JSON file, then apply any ORBIT_* env overrides."""
         if not path.exists():
-            return cls()
-        with path.open() as fh:
-            raw = json.load(fh)
+            raw: Dict[str, Any] = {}
+        else:
+            with path.open() as fh:
+                raw = json.load(fh)
+
+        # Environment variables take precedence over file values.
+        if "ORBIT_MAX_WORKERS" in os.environ:
+            raw["max_workers"] = int(os.environ["ORBIT_MAX_WORKERS"])
+        if "ORBIT_LOG_LEVEL" in os.environ:
+            raw["log_level"] = os.environ["ORBIT_LOG_LEVEL"]
+
         # TODO: migrate legacy 'workers' key to 'max_workers' automatically
         return cls(
             max_workers=raw.get("max_workers", 4),

@@ -1,4 +1,4 @@
-"""Basic smoke-tests for orbit.core."""
+"""Basic smoke-tests for orbit.core (release branch)."""
 
 import pytest
 from orbit.core import Engine, Task
@@ -9,6 +9,7 @@ def test_task_runs_successfully():
     task.run()
     assert task.result == 2
     assert task.error is None
+    assert task._duration > 0
 
 
 def test_task_captures_exception():
@@ -30,6 +31,15 @@ def test_engine_run_all_returns_results():
     assert results["t1"] == "hello"
     assert results["t2"] == 42
     # TODO: test that telemetry events are emitted for each task
+
+
+def test_engine_stats():
+    engine = Engine(max_workers=2)
+    engine.register(Task("t1", lambda: "hello"))
+    engine.run_all()
+    stats = engine.get_stats()
+    assert "t1" in stats
+    assert stats["t1"] >= 0
 
 
 def test_engine_clear():

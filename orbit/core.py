@@ -1,7 +1,14 @@
-"""Core engine for ORBIT task orchestration."""
+"""Core engine for ORBIT task orchestration.
+
+Changelog (release branch)
+--------------------------
+v0.2.0 – Engine now exposes ``get_stats()`` for basic execution metrics.
+v0.1.0 – Initial implementation with threading-based parallel execution.
+"""
 
 import logging
 import threading
+import time
 from typing import Callable, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
@@ -16,15 +23,19 @@ class Task:
         self.priority = priority
         self.result = None
         self.error: Optional[Exception] = None
+        self._duration: float = 0.0
         # TODO: add retry-count and back-off configuration per task
 
     def run(self) -> None:
         """Execute the task and capture any exception."""
+        t0 = time.monotonic()
         try:
             self.result = self.fn()
         except Exception as exc:  # noqa: BLE001
             self.error = exc
             logger.error("Task %s failed: %s", self.name, exc)
+        finally:
+            self._duration = time.monotonic() - t0
 
 
 class Engine:
@@ -40,6 +51,10 @@ class Engine:
         """Register a task with the engine."""
         with self._lock:
             self._tasks.append(task)
+
+    def get_stats(self) -> Dict[str, float]:
+        """Return name→duration mapping for the last run."""
+        return {t.name: t._duration for t in self._tasks}
 
     def run_all(self) -> Dict[str, object]:
         """Run every registered task and return a name→result mapping."""
