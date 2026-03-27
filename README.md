@@ -76,7 +76,7 @@ tests/
 
 - [ ] **`orbit/config.py:26`** – validate `telemetry_endpoint` is a well-formed URL before use
 - [ ] **`orbit/config.py:43`** – migrate legacy `'workers'` key to `'max_workers'` automatically
-- [ ] **`orbit/config.py:60`** – also export `extra` keys with sanitised `ORBIT_` prefixed names
+- [ ] **`orbit/config.py:60`** – also export `'extra'` keys with sanitised `ORBIT_` prefixed names
 - [ ] **`orbit/core.py:27`** – add retry-count and back-off configuration per task
 - [ ] **`orbit/core.py:48`** – replace bare list with a priority-queue (`heapq`) for O(log n) inserts
 - [ ] **`orbit/core.py:70`** – emit structured telemetry events after each task finishes
@@ -88,7 +88,6 @@ tests/
 - [ ] **`orbit/utils.py:60`** – emit a deprecation warning when the legacy `ORBIT_FLAG_*` prefix is used
 - [ ] **`tests/test_core.py:23`** – assert that the error is also logged at `ERROR` level
 - [ ] **`tests/test_core.py:33`** – test that telemetry events are emitted for each task
-
 ---
 
 ## Running Tests
